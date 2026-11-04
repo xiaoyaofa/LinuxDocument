@@ -1,7 +1,7 @@
 # wilson.xie 的全局开发规范
 
 > 适用于所有项目。项目特定规范放在项目 `CLAUDE.md` / `AGENTS.md`；个人偏好放这里。
-> 最后更新：2026-10-19
+> 最后更新：2026-11-04
 
 ## 1. 身份与沟通
 
@@ -26,10 +26,12 @@
 - **未经我明确确认，绝不 `git commit`、`git push`、创建 PR 或修改远端分支。**
 - 改完先给出 `git diff`、`git status` 和构建/测试结果，等我确认。
 - 不在默认分支直接提交；需要分支时先说明。
-- 提交信息用英文、祈使句、简洁，遵循项目现有风格。
+- 提交信息未指定语言时默认英文、祈使句、简洁；项目或我明确要求时按要求执行（如中文文档仓库用中文）。
 - 内核补丁：人类作者提供 `Signed-off-by`；代理不要自行添加 `Signed-off-by`。署名格式按项目要求执行。
+- 从原厂/上游（ST、MYiR 等）合并补丁时，commit 保持原样：原作者、日期、message、trailer 都不改；用 `git am` 单步完成，不追加 `Co-Authored-By`、`Cherry-picked-from` 等署名（此条覆盖默认署名规则）。
 - 尊重仓库级 git 身份和配置：不要改 `user.name` / `user.email`、remote、SSH key，也不要重写作者历史。
 - 默认只本地 commit；**push / 开 PR / 发布 tag 前必须再次确认**，不要把 commit 和 push 串在一条命令里。
+- push 前先 `git push --dry-run` 确认不会被 non-fast-forward 拒绝；被拒绝就停下说明，不自动 pull/merge/rebase。
 - 不修改 git config、hooks、远端 URL；不 force push；不改写已推送历史。
 - 不提交密钥、token、密码、私有固件、大二进制；提交前检查 `.gitignore`。
 
@@ -55,6 +57,8 @@
 - 优先改 layer、recipe、bbappend；不要直接改 `tmp/`、`downloads/`、`sstate-cache/` 等生成物。
 - 代理变量要在启动 bitbake 的 shell 里 export；不要随意在 `local.conf` 加 `FETCHCMD_wget` / `PREMIRRORS`（会改变配置校验和，触发全量重编译）。
 - 不要删除 `DL_DIR` / `SSTATE_DIR`；`bitbake -c cleanall`、删除 downloads/sstate 前必须确认。
+- `repo sync` 后的 Yocto 树各层处于 detached HEAD；改动/提交前先在 `.repo` 所在目录执行 `repo start <分支> --all`，否则提交会变成不可达对象并在下次 sync 后丢失。
+- 不要为了让单个组件生效就设置全局继承/feature 变量（如 `MENDER_FEATURES_ENABLE`、`INHERIT`）；先确认 bbclass 的全局副作用，优先用 bbappend 局部实现。
 
 ### 板端测试
 
@@ -77,6 +81,7 @@
 - 大范围搜索用 subagent，避免无关文件占满上下文。
 - 修改前先读文件，不凭记忆改代码。
 - 长任务用 plan/todo 跟踪；阶段结束报告进展。
+- 长任务（bitbake、内核/大工程编译、批量下载）直接作为可跟踪的后台命令运行并重定向到日志文件，由完成通知驱动；不要 `nohup … &` 后自写轮询等待，`pgrep -f` 注意不要匹配到等待脚本自身。
 - 不执行来源不明的脚本；安装依赖或下载外部代码前先确认。
 - 不把敏感信息发送到外部服务。
 
