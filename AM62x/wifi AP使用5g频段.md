@@ -1,6 +1,9 @@
 ifconfig uap0 192.168.10.1 up
+
 ## udhcpd
+
 vi /etc/my_udhcpd.conf
+
 ```
 # the start and end of the IP lease block
 start 192.168.10.10
@@ -13,10 +16,13 @@ opt router 192.168.10.1
 option domain local
 option lease 864000
 ```
+
 udhcpd /etc/my_udhcpd.conf
 
 ## 配置如下报错
+
 /etc/my_hostapd.conf
+
 ```
 interface=uap0
 driver=nl80211
@@ -37,12 +43,15 @@ wpa_key_mgmt=WPA-PSK
 wpa_pairwise=TKIP
 rsn_pairwise=CCMP
 ```
+
 报错
+
 ```
 uap0: IEEE 802.11 Configured channel (44) or frequency (5220) (secondary_channel=0) not found from the channel list of the current mode (2) IEEE 802.11a
 ```
 
 iw list查看发现5G频率全部无法使用
+
 ```
 Frequencies:
 * 5180 MHz [36] (20.0 dBm) (no IR)
@@ -76,17 +85,22 @@ Frequencies:
 ```
 
 ## 运行时加入调试打印
+
 hostapd /etc/my_hostapd.conf -d
 发现country code为00，不是CN
 
 ## 解决
+
 /etc/my_hostapd.conf加入配置
+
 ```
 country_code=CN
 ```
+
 或者
 iw reg set CN
 iw reg get
+
 ```
 global
 country CN: DFS-FCC
