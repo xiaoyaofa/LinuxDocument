@@ -19,6 +19,12 @@ Vscode搜索claude code后安装
 ```
 然后重新加载vscode窗口
 
+## 跳过 WebFetch 预检
+网络受限时 WebFetch 的域名预检可能失败，在 `~/.claude/settings.json` 顶层加上
+```
+"skipWebFetchPreflight": true
+```
+
 ## 添加中文回复
 vi ~/.claude/CLAUDE.md
 ```
