@@ -33,6 +33,10 @@ QT_GIT_PROTOCOL = "https"
 ```
 QT_GIT = "git://github.com"
 QT_GIT_PROTOCOL = "https"
+# qttools' playground/qlitehtml is only on code.qt.io; override for its recipes.
+QT_GIT:pn-qttools = "git://code.qt.io"
+QT_GIT:pn-qttools-native = "git://code.qt.io"
+QT_GIT:pn-qttools-nativesdk = "git://code.qt.io"
 ```
 
 ## 生成sdk没有qmake
